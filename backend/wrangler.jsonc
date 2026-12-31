@@ -2,5 +2,11 @@
   "name": "preptrack-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"]
+  "compatibility_flags": ["nodejs_compat"],
+  // Every hour at minute 7: due platform syncs and email reminders.
+  "triggers": { "crons": ["7 * * * *"] },
+  // Local development: where the pages open (Vite). Secrets and APP_URL are in backend/.dev.vars.
+  "vars": { "FRONTEND_URL": "http://localhost:5173" },
+  // Local development. The connection string comes from backend/.env.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" }]
 }

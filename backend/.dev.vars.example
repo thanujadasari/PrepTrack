@@ -1,0 +1,10 @@
+# Copy this file to .dev.vars (in the same folder) and fill in BETTER_AUTH_SECRET.
+# Where the backend runs. The pages open on http://localhost:5173, which is already set in wrangler.jsonc.
+APP_URL=http://localhost:8787
+# Any long random text, at least 32 characters. Make one with:
+# node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+BETTER_AUTH_SECRET=
+# Optional. Without it, password reset links are printed in the backend window.
+RESEND_API_KEY=
+# Optional. The sender for emails, for example "PrepTrack <reminders@your-domain.com>". Without your own domain, Resend only delivers to your own Resend account email.
+EMAIL_FROM=

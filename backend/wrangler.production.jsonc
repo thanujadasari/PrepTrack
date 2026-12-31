@@ -1,0 +1,17 @@
+// Used only by "npm run deploy". Fill in the two values marked REPLACE first.
+{
+  "name": "preptrack",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Every hour at minute 7: due platform syncs and email reminders.
+  "triggers": { "crons": ["7 * * * *"] },
+  // One address for the pages and the backend, so FRONTEND_URL is not needed here.
+  "vars": { "APP_URL": "https://preptrack.REPLACE-YOUR-SUBDOMAIN.workers.dev" },
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE-WITH-HYPERDRIVE-ID" }],
+  "assets": {
+    "directory": "../frontend/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  }
+}

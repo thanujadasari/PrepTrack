@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PrepTrack Companion</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; background: #0d1020; color: #e8e9f3; margin: 0; padding: 18px; min-width: 360px; max-width: 560px; }
+    h1 { font-size: 17px; margin: 0 0 4px; }
+    h2 { font-size: 13px; margin: 18px 0 6px; color: #c8cbe0; }
+    p { color: #a3a7c2; margin: 0 0 10px; }
+    label { display: block; font-size: 12px; margin: 10px 0 4px; color: #c8cbe0; }
+    input[type=text], input[type=password] { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid #2b3050; background: #151a33; color: inherit; }
+    button { margin-top: 10px; margin-right: 6px; padding: 7px 12px; border: 0; border-radius: 8px; background: #7c5cff; color: #fff; font-weight: 600; cursor: pointer; }
+    button.ghost { background: #232946; }
+    button:focus-visible, input:focus-visible { outline: 2px solid #b7a6ff; outline-offset: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    td { padding: 6px 4px; border-top: 1px solid #232946; vertical-align: top; }
+    .muted { color: #a3a7c2; font-size: 12px; }
+    #status { margin-top: 10px; min-height: 20px; font-size: 13px; }
+    details { margin-top: 14px; }
+    #confirm { border: 1px solid #7c5cff; border-radius: 10px; padding: 12px; margin: 12px 0; background: #161236; }
+    #confirm h2 { margin-top: 0; color: #e8e9f3; }
+    #confirm strong { color: #e8e9f3; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h1>PrepTrack Companion</h1>
+  <p>Syncs your own LeetCode, HackerRank and CodeChef progress into PrepTrack while you use those sites in this browser. It never reads your passwords or cookies.</p>
+  <div id="confirm" hidden>
+    <h2>Connect the Companion to this PrepTrack?</h2>
+    <p>Address: <strong id="confirmOrigin"></strong><br>Account: <strong id="confirmName"></strong></p>
+    <p class="muted">Connect only if this is the PrepTrack address you use. The Companion sends your solves and platform numbers to it.</p>
+    <button id="accept">Connect</button><button id="decline" class="ghost">Cancel</button>
+  </div>
+  <div id="connection" class="muted">Checking…</div>
+  <h2>Platforms</h2>
+  <table><tbody id="platforms"></tbody></table>
+  <p class="muted" id="queue"></p>
+  <details>
+    <summary>Connect by hand</summary>
+    <p class="muted">Usually you connect from PrepTrack: Settings → PrepTrack Companion → Connect the Companion. Use this if your PrepTrack address is not on this computer or not a workers.dev address.</p>
+    <label for="appUrl">PrepTrack address</label>
+    <input id="appUrl" type="text" placeholder="http://localhost:5173" />
+    <label for="token">Companion token</label>
+    <input id="token" type="password" placeholder="ptc_…" autocomplete="off" />
+    <button id="save">Save</button><button id="test" class="ghost">Test connection</button>
+  </details>
+  <div id="status" role="status"></div>
+  <script src="options.js"></script>
+</body>
+</html>

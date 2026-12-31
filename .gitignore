@@ -1,6 +1,10 @@
 node_modules
 dist
+# Database backups and previews from npm run db:migrate. They hold private data.
+backups
 .env
 .env.*
 .dev.vars
 .wrangler
+!.env.example
+!.dev.vars.example

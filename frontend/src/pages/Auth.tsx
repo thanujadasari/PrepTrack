@@ -1,32 +1,49 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Eye, EyeOff } from 'lucide-react'
-import { btn, input } from '../components/ui'
+import { useState, type FormEvent } from 'react'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
+import AuthScene, { glassButton, glassInput } from '../components/AuthScene'
+import { PasswordInput } from '../components/ui'
+import { track } from '../lib/analytics'
+import { queryClient } from '../lib/query'
+import { authClient } from '../lib/session'
+
 export default function Auth({ mode }: { mode: 'login' | 'register' }) {
-  const [show, setShow] = useState(false)
   const reg = mode === 'register'
+  const navigate = useNavigate()
+  const session = authClient.useSession()
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' })
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const set = (key: keyof typeof form) => (value: string) => setForm((f) => ({ ...f, [key]: value }))
+
+  if (session.data && !busy) return <Navigate to="/" replace />
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    if (reg && !form.name.trim()) return setError('Enter your full name.')
+    if (reg && form.password !== form.confirm) return setError('The two passwords do not match.')
+    setBusy(true)
+    setError('')
+    const { email, password, name } = form
+    const result = reg ? await authClient.signUp.email({ email, password, name: name.trim() }) : await authClient.signIn.email({ email, password })
+    if (result.error) {
+      setBusy(false)
+      return setError(result.error.status === 429 ? 'Too many tries. Wait a moment and try again.' : result.error.message || (reg ? 'Could not create your account. Try again.' : 'Could not sign you in. Try again.'))
+    }
+    track(reg ? 'sign_up' : 'login')
+    queryClient.clear()
+    navigate('/', { replace: true })
+  }
+
   return (
-    <div className="grid min-h-screen place-items-center p-4">
-      <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-8">
-        <h1 className="text-xl font-semibold">{reg ? 'Create your account' : 'Welcome back'}</h1>
-        <p className="mb-6 mt-1 text-sm text-slate-400">One Dashboard. Every Problem.</p>
-        <div className="space-y-3">
-          {reg && <input className={input} placeholder="Full name" />}
-          <input className={input} type="email" placeholder="Email" />
-          <div className="relative">
-            <input className={input} type={show ? 'text' : 'password'} placeholder="Password" />
-            <button type="button" aria-label="Toggle password" onClick={() => setShow(!show)} className="absolute right-3 top-2.5 text-slate-400">
-              {show ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-          <button className={`${btn} w-full`} disabled title="Connected in Phase 4">{reg ? 'Sign up' : 'Log in'}</button>
-          <p className="text-xs text-slate-500">Authentication is connected in Phase 4.</p>
-        </div>
-        <p className="mt-6 text-sm text-slate-400">
-          {reg ? 'Have an account? ' : 'New here? '}
-          <Link className="text-accent-2" to={reg ? '/login' : '/register'}>{reg ? 'Log in' : 'Create account'}</Link>
-        </p>
-      </div>
-    </div>
+    <AuthScene title={reg ? 'Create your account' : 'Welcome back'} sub={reg ? 'Track every problem in one place' : 'Sign in to your account'} onSubmit={submit}>
+      {reg && <label className="block text-sm">Full name<input className={`${glassInput} mt-1`} value={form.name} onChange={(e) => set('name')(e.target.value)} autoComplete="name" required /></label>}
+      <label className="block text-sm">Email address<input className={`${glassInput} mt-1`} type="email" value={form.email} onChange={(e) => set('email')(e.target.value)} autoComplete="email" required /></label>
+      <label className="block text-sm">Password<span className="mt-1 block"><PasswordInput className={glassInput} value={form.password} onChange={set('password')} autoComplete={reg ? 'new-password' : 'current-password'} /></span></label>
+      {reg && <label className="block text-sm">Confirm password<span className="mt-1 block"><PasswordInput className={glassInput} value={form.confirm} onChange={set('confirm')} autoComplete="new-password" /></span></label>}
+      {!reg && <p className="text-right text-xs"><Link className="text-white/80 underline" to="/forgot-password">Forgot password?</Link></p>}
+      {error && <p role="alert" className="rounded-lg bg-rose-950/60 px-3 py-2 text-sm text-rose-200">{error}</p>}
+      <button className={glassButton} disabled={busy}>{busy ? 'Please wait…' : reg ? 'Sign up' : 'Sign in'}</button>
+      <p className="text-center text-sm text-white/70">{reg ? 'Already have an account? ' : 'New here? '}<Link className="text-white underline" to={reg ? '/login' : '/register'}>{reg ? 'Sign in' : 'Create an account'}</Link></p>
+    </AuthScene>
   )
 }

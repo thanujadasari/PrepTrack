@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "PrepTrack Companion",
+  "version": "2.0.0",
+  "description": "Syncs your own LeetCode, HackerRank and CodeChef progress into PrepTrack from your signed-in browser, and marks new Accepted solves.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoX183ki4PWUra63HwD4gZmj99+k94DLtTviQj6+1gmkRgBb1TwiU2EHIVME4a2oJQ3qqfyg45TYAQNTZVg+9FLvpHOF1mYwbOi9156z4X5zbvX91/RlVTjVxQjQKJfmnC8ckAhTwo7pNn5mcB7xMkxFOBorGijbB4w0j4JZCAEtwE+aRiHqkJngHThLuPRVHNkzfsUOW3WPfjkDycE5b657JcSwwgE0VpoWbOtyobLzPi3HXmW4r2jtYNmM+6b793BaZ8a/JaINrVYSI5roGYTh/LkiBTxdwGPSM3staezzw8bUbAzOAb0Q9E9e88TGzNph8xv9rZNqBcrLk//sbXwIDAQAB",
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://leetcode.com/*"
+      ],
+      "js": [
+        "lib.js",
+        "detect.js",
+        "leetcode.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.hackerrank.com/*"
+      ],
+      "js": [
+        "lib.js",
+        "detect.js",
+        "hackerrank.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.codechef.com/*"
+      ],
+      "js": [
+        "lib.js",
+        "detect.js",
+        "codechef.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "externally_connectable": {
+    "matches": [
+      "http://localhost/*",
+      "http://127.0.0.1/*",
+      "https://*.workers.dev/*"
+    ]
+  },
+  "options_page": "options.html",
+  "action": {
+    "default_title": "PrepTrack Companion",
+    "default_popup": "options.html"
+  }
+}
